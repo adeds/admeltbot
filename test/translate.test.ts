@@ -28,7 +28,8 @@ describe("/terjemahkan", () => {
   it("menerjemahkan teks pesan yang dibalas dan menjawab di topik yang sama", async () => {
     const { bot, calls, aiCalls, setAi } = setup();
     setAi(() => ({ choices: [{ message: { content: "Selamat pagi, <semua>!" } }] }));
-    await bot.handleUpdate(inTopic("/terjemahkan", original({ text: "Good morning, everyone!" })));
+    const update = inTopic("/terjemahkan", original({ text: "Good morning, everyone!" }));
+    await bot.handleUpdate(update);
 
     expect(aiCalls).toHaveLength(1);
     expect(aiCalls[0].model).toBe(TRANSLATE_MODEL);
@@ -39,7 +40,16 @@ describe("/terjemahkan", () => {
     expect(sent.text).toContain("Selamat pagi, &lt;semua&gt;!"); // HTML di-escape
     expect(sent.parse_mode).toBe("HTML");
     expect(sent.message_thread_id).toBe(TOPIC);
-    expect(sent.reply_parameters.message_id).toBe(40); // menempel ke pesan asli
+    expect(sent.reply_parameters.message_id).toBe(update.message.message_id); // menempel ke command, bukan pesan asli
+  });
+
+  it("pesan yang dibalas ada di topik lain: jawaban tetap di topik command", async () => {
+    const { bot, calls } = setup();
+    const update = inTopic("/terjemahkan", original({ text: "Hello", is_topic_message: true, message_thread_id: 55 }));
+    await bot.handleUpdate(update);
+    const sent = calls("sendMessage").at(-1)!.payload;
+    expect(sent.message_thread_id).toBe(TOPIC); // 77, topik command; bukan 55
+    expect(sent.reply_parameters.message_id).toBe(update.message.message_id);
   });
 
   it("caption foto ikut diterjemahkan", async () => {

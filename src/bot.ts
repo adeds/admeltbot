@@ -140,15 +140,21 @@ export function createBot(env: Env): Bot {
     await ctx.reply(savedRutinText(id, repeat, time, next, message, cfg), { parse_mode: "HTML" });
   });
 
-  // Balas pesan dengan /terjemahkan -> terjemahan ke Bahasa Indonesia, di topik forum yang sama.
+  // Balas pesan dengan /terjemahkan -> terjemahan ke Bahasa Indonesia, di topik tempat command diketik.
   allowed.command("terjemahkan", async (ctx) => {
     const msg = ctx.msg;
     // Isi pesan yang dibalas (teks atau caption); kalau tidak me-reply, pakai teks setelah command.
     const text = messageText(msg.reply_to_message) || ctx.match.trim();
     if (!text) return ctx.reply(TRANSLATE_HINT, { message_thread_id: msg.message_thread_id });
 
-    // Jawab di topik yang sama dan tempel ke pesan asli (atau ke command kalau tidak me-reply).
-    const target = msg.reply_to_message && messageText(msg.reply_to_message) ? msg.reply_to_message.message_id : msg.message_id;
+    // Jawab di topik tempat command diketik: tempel ke pesan /terjemahkan itu sendiri, bukan ke pesan yang
+    // dibalas. Telegram menaruh balasan di topik pesan yang ditempeli, jadi kalau pesan asli ada di topik
+    // lain, jawabannya ikut pindah ke sana.
+    const target = msg.message_id;
+    const originThread = msg.reply_to_message?.message_thread_id;
+    if (originThread !== msg.message_thread_id) {
+      console.log(`/terjemahkan: topik command=${msg.message_thread_id}, topik pesan dibalas=${originThread}`);
+    }
     const reply = (body: string, html = false) =>
       ctx.reply(body, {
         message_thread_id: msg.message_thread_id,
