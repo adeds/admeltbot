@@ -18,6 +18,11 @@
     }
   ],
 
+  // Workers AI untuk /terjemahkan. Tanpa API key; kuota gratis 10.000 neuron/hari.
+  "ai": {
+    "binding": "AI"
+  },
+
   // Pengaturan yang tidak rahasia.
   // Yang disimpan sebagai secret (npx wrangler secret put NAMA), TIDAK di file ini:
   //   BOT_TOKEN, WEBHOOK_SECRET, dan ALLOWED_CHAT_IDS (ID grup, dipisah koma; cari dengan /id di grup)

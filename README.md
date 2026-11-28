@@ -1,6 +1,6 @@
 # Bot Keluarga
 
-Bot Telegram pengingat untuk grup keluarga. Jalan 100% gratis di Cloudflare Workers + D1.
+Bot Telegram untuk grup keluarga: pengingat dan terjemahan ke Bahasa Indonesia. Jalan 100% gratis di Cloudflare Workers + D1.
 
 ## Fitur
 
@@ -26,11 +26,17 @@ Jam pakai format 24 jam (`08:00` atau `08.00`). Maksimal 50 pengingat aktif per 
 
 Saat pengingat terkirim, pembuatnya ditampilkan sebagai `dari @username`. Kalau orangnya tidak punya username Telegram, yang tampil namanya sebagai mention yang bisa diklik.
 
+### Terjemahan
+
+**Balas (reply)** sebuah pesan dengan **`/terjemahkan`** → bot membalas terjemahannya dalam Bahasa Indonesia, di topik forum yang sama. Bahasa asalnya dikenali otomatis, dan caption foto/video juga ikut diterjemahkan. Tanpa reply, bot memberi petunjuk. Bisa juga langsung: `/terjemahkan see you tomorrow`.
+
+Memakai Cloudflare Workers AI (model `@cf/google/gemma-4-26b-a4b-it`), tanpa API key. Gratis sampai 10.000 neuron per hari (cukup untuk ratusan terjemahan pendek). Teks maksimal 3000 karakter per terjemahan.
+
 Ada juga dua command bantu yang tidak muncul di menu:
 - `/id`: menampilkan ID chat, dipakai saat setup
 - `/bantuan`: menampilkan cara pakai
 
-Bot tidak membaca dan tidak menyimpan chat grup. Yang disimpan hanya pengingat dan alur tombol yang sedang berjalan.
+Bot tidak membaca dan tidak menyimpan chat grup. Yang disimpan hanya pengingat dan alur tombol yang sedang berjalan. Teks sebuah pesan hanya dikirim ke Cloudflare Workers AI saat seseorang memakai `/terjemahkan` pada pesan itu, dan tidak disimpan oleh bot.
 
 ## Yang perlu disiapkan
 
@@ -98,6 +104,20 @@ Secret langsung berlaku tanpa deploy ulang. ID grup sengaja tidak ditaruh di `wr
 
 Grup yang tidak ada di `ALLOWED_CHAT_IDS` diabaikan, kecuali untuk `/id`.
 
+## Pasang /terjemahkan di bot yang sudah berjalan
+
+1. Ambil kodenya dan deploy ulang (binding `AI` sudah ada di `wrangler.jsonc`, tidak perlu secret baru):
+```bash
+git pull
+npm install
+npm run deploy
+```
+2. Daftarkan command di menu `/` Telegram:
+```bash
+npm run setup
+```
+3. Coba di grup: balas pesan apa saja dengan `/terjemahkan`.
+
 ## Pengaturan (`wrangler.jsonc` → `vars`)
 
 ID grup yang diizinkan (`ALLOWED_CHAT_IDS`) disimpan sebagai secret, lihat langkah 6.
@@ -125,7 +145,8 @@ Perubahan `vars` baru berlaku setelah `npm run deploy`.
 
 ```
 src/index.ts      pintu masuk Worker: webhook Telegram + cron tiap menit
-src/bot.ts        command /ingatkan, /rutin, /daftar (+ tombol hapus), /hapus
+src/bot.ts        command /ingatkan, /rutin, /daftar (+ tombol hapus), /hapus, /terjemahkan
+src/translate.ts  terjemahan ke Bahasa Indonesia lewat Workers AI
 src/flow.ts       alur tombol: pilih tanggal/jam, balas dengan pesan
 src/keyboards.ts  susunan tombol (tanggal, kalender, jam, hari, tanggal bulanan)
 src/time.ts       parsing & format tanggal/jam

@@ -102,8 +102,20 @@ export function callbackUpdate(data: string, messageId: number, opts: { userId?:
 // ---------- bot dengan API palsu ----------
 export function setup() {
   const db = fakeD1();
+
+  // Workers AI palsu: catat panggilan, jawaban bisa diganti per tes.
+  const aiCalls: { model: string; input: any }[] = [];
+  let aiHandler: (input: any) => unknown = () => ({ choices: [{ message: { content: "Halo semuanya" } }] });
+  const ai = {
+    run: async (model: string, input: unknown) => {
+      aiCalls.push({ model, input });
+      return aiHandler(input);
+    },
+  };
+
   const env = {
     DB: db as unknown as D1Database,
+    AI: ai as unknown as Ai,
     BOT_TOKEN: "test",
     WEBHOOK_SECRET: "s",
     ALLOWED_CHAT_IDS: `${GROUP}`,
@@ -143,5 +155,17 @@ export function setup() {
   const buttons = (call: { payload: any } | undefined): { text: string; callback_data: string }[] =>
     (call?.payload?.reply_markup?.inline_keyboard ?? []).flat();
 
-  return { env, db, bot, sent, calls, texts, last, buttons, setMember: (s: string) => (memberStatus = s) };
+  return {
+    env,
+    db,
+    bot,
+    sent,
+    calls,
+    texts,
+    last,
+    buttons,
+    setMember: (s: string) => (memberStatus = s),
+    aiCalls,
+    setAi: (fn: (input: any) => unknown) => (aiHandler = fn),
+  };
 }

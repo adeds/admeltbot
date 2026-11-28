@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database;
+  /** Cloudflare Workers AI (untuk /terjemahkan). */
+  AI: Ai;
 
   // Rahasia (npx wrangler secret put ...)
   BOT_TOKEN: string;

@@ -34,6 +34,7 @@ const commands = [
   { command: "ingatkan", description: "Buat pengingat sekali (pilih lewat tombol)" },
   { command: "rutin", description: "Buat pengingat rutin (pilih lewat tombol)" },
   { command: "daftar", description: "Lihat & hapus pengingat" },
+  { command: "terjemahkan", description: "Balas pesan untuk terjemahkan ke Indonesia" },
 ];
 
 async function call(method, body) {

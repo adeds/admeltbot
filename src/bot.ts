@@ -1,7 +1,7 @@
 import { Bot, GrammyError, type Context } from "grammy";
 import { loadConfig, type Config, type Env } from "./env";
 import { registerFlow, startFlow } from "./flow";
-import { splitMessage } from "./format";
+import { escapeHtml, splitMessage } from "./format";
 import { listKeyboard } from "./keyboards";
 import {
   countActive,
@@ -16,6 +16,7 @@ import {
   type ReminderRow,
 } from "./reminders";
 import { parseIngatkan, parseRutin } from "./time";
+import { messageText, translateToIndonesian } from "./translate";
 
 const HELP = `<b>Halo! Aku bot pengingat keluarga.</b>
 
@@ -31,7 +32,13 @@ Ketik /ingatkan atau /rutin saja, lalu pilih tanggal dan jam lewat tombol.
 
 📋 /daftar lihat & hapus pengingat
 
+🌐 <b>Terjemahan</b>
+Balas (reply) sebuah pesan dengan /terjemahkan, nanti diterjemahkan ke Bahasa Indonesia.
+
 Jam pakai format 24 jam, zona waktu grup.`;
+
+const TRANSLATE_HINT =
+  "Balas (reply) pesan yang mau diterjemahkan dengan /terjemahkan.\nAtau ketik langsung: /terjemahkan <teks>";
 
 const LIMIT_REACHED = `Pengingat aktif sudah ${MAX_ACTIVE_PER_CHAT}. Hapus yang tidak perlu dulu (/daftar).`;
 
@@ -131,6 +138,36 @@ export function createBot(env: Env): Bot {
       time,
     });
     await ctx.reply(savedRutinText(id, repeat, time, next, message, cfg), { parse_mode: "HTML" });
+  });
+
+  // Balas pesan dengan /terjemahkan -> terjemahan ke Bahasa Indonesia, di topik forum yang sama.
+  allowed.command("terjemahkan", async (ctx) => {
+    const msg = ctx.msg;
+    // Isi pesan yang dibalas (teks atau caption); kalau tidak me-reply, pakai teks setelah command.
+    const text = messageText(msg.reply_to_message) || ctx.match.trim();
+    if (!text) return ctx.reply(TRANSLATE_HINT, { message_thread_id: msg.message_thread_id });
+
+    // Jawab di topik yang sama dan tempel ke pesan asli (atau ke command kalau tidak me-reply).
+    const target = msg.reply_to_message && messageText(msg.reply_to_message) ? msg.reply_to_message.message_id : msg.message_id;
+    const reply = (body: string, html = false) =>
+      ctx.reply(body, {
+        message_thread_id: msg.message_thread_id,
+        reply_parameters: { message_id: target, allow_sending_without_reply: true },
+        ...(html ? { parse_mode: "HTML" as const } : {}),
+      });
+
+    await ctx.replyWithChatAction("typing", { message_thread_id: msg.message_thread_id }).catch(() => {});
+    let result;
+    try {
+      result = await translateToIndonesian(env.AI, text);
+    } catch (err) {
+      console.error("Terjemahan gagal:", err);
+      return reply("Maaf, penerjemah sedang bermasalah. Coba lagi sebentar lagi ya.");
+    }
+    if (result.kind === "already-indonesian") return reply("Pesan ini sudah berbahasa Indonesia 🙂");
+
+    const parts = splitMessage(`🌐 <b>Terjemahan:</b>\n${escapeHtml(result.text)}`);
+    for (const part of parts) await reply(part, true);
   });
 
   allowed.command("daftar", (ctx) => sendList(ctx, env, cfg));
