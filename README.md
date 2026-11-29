@@ -123,7 +123,7 @@ Grup yang tidak ada di `ALLOWED_CHAT_IDS` diabaikan, kecuali untuk `/id`.
 
 ## Setelah nama command diganti
 
-Setelah perubahan ini ter-deploy (otomatis saat merge ke `main`, atau `npm run deploy`), jalankan `npm run setup` sekali lagi supaya menu `/` di Telegram memakai nama baru (`/ingatkan_rutin`, `/daftar_pengingat`) dan ada `/bantuan`. Nama lama tetap bisa diketik.
+Saat merge ke `main`, deploy otomatis juga memperbarui menu `/` Telegram (`npm run setup:menu`), jadi menu langsung memakai nama baru (`/ingatkan_rutin`, `/daftar_pengingat`) dan ada `/bantuan`. Syaratnya secret `BOT_TOKEN` ada di environment `production` GitHub (lihat [docs/auto-deploy.md](docs/auto-deploy.md)). Kalau deploy manual dengan `npm run deploy`, jalankan `npm run setup:menu` sesudahnya. Nama lama tetap bisa diketik.
 
 ## Pasang /terjemahkan di bot yang sudah berjalan
 

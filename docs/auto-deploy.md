@@ -41,11 +41,16 @@ Job deploy memakai environment `production`. Simpan secret di sana (bukan reposi
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | token dari langkah 1 |
 | `CLOUDFLARE_ACCOUNT_ID` | Account ID dari langkah 2 |
+| `BOT_TOKEN` | token bot dari BotFather (sama dengan yang di Cloudflare). Dipakai untuk memperbarui menu `/` Telegram setiap deploy. Kalau tidak diisi, langkah menu dilewati dengan peringatan dan deploy tetap jalan. |
 
 Repository secrets (Settings → Secrets and variables → Actions) juga bisa dipakai, tapi bisa dibaca semua workflow. Kalau mau, di environment `production` bisa ditambah aturan lain, misalnya wajib persetujuan sebelum deploy.
 
 ## Yang sengaja tidak ikut otomatis
 
-- **Secret bot** (`BOT_TOKEN`, `WEBHOOK_SECRET`, `ALLOWED_CHAT_IDS`) tetap disimpan di Cloudflare lewat `npx wrangler secret put`. Deploy tidak menyentuhnya, jadi tidak perlu ditaruh di GitHub.
-- **`npm run setup`** (pasang webhook + menu command Telegram) tidak dijalankan tiap deploy. Skrip itu memanggil `setWebhook` dengan `drop_pending_updates`, yang membuang pesan yang belum terkirim, dan butuh `BOT_TOKEN` di GitHub. Jalankan manual dari laptop hanya saat daftar command di `scripts/setup.mjs` berubah.
+- **Secret bot di Cloudflare** (`BOT_TOKEN`, `WEBHOOK_SECRET`, `ALLOWED_CHAT_IDS`) tetap disimpan lewat `npx wrangler secret put`. Deploy tidak menyentuhnya. `BOT_TOKEN` di GitHub hanya salinan untuk memperbarui menu.
+- **Webhook Telegram** (`npm run setup` versi lengkap) tidak dijalankan tiap deploy. `setWebhook` memakai `drop_pending_updates` yang membuang pesan yang belum diproses, dan alamat webhook tidak berubah tiap deploy. Jalankan manual dari laptop hanya saat pertama pasang atau saat `WEBHOOK_SECRET`/`WORKER_URL` berubah.
 - **`schema.sql`** (struktur tabel D1) tidak dijalankan otomatis. Kalau menambah/mengubah tabel, jalankan `npm run db:init` dulu (skema memakai `IF NOT EXISTS`, aman diulang) sebelum merge kode yang membutuhkannya.
+
+## Yang ikut otomatis setelah deploy
+
+- **Menu `/` Telegram** (`npm run setup:menu`, hanya `setMyCommands`). Jadi kalau daftar command di `scripts/setup.mjs` berubah, cukup merge; menu ikut berganti. Kalau menu lama masih muncul di aplikasi Telegram, tutup lalu buka lagi chat-nya.
