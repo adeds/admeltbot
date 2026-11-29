@@ -1,0 +1,9 @@
+# Konfigurasi gitleaks (dipakai .github/workflows/checks.yml).
+# Memakai semua aturan bawaan gitleaks (token Telegram, Cloudflare, GitHub, AWS, private key, dll.).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Contoh nilai palsu, bukan secret asli"
+# .dev.vars.example hanya berisi placeholder. File .dev.vars yang asli ada di .gitignore.
+paths = ['''^\.dev\.vars\.example$''']
