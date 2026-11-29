@@ -18,7 +18,7 @@ import {
 import { parseIngatkan, parseRutin } from "./time";
 import { messageText, translateToIndonesian } from "./translate";
 
-const HELP = `<b>Halo! Aku bot keluarga.</b> Ini yang bisa aku bantu:
+const HELP = `<b>Halo! Aku Admin Melt.</b> Ini yang bisa aku bantu:
 
 ⏰ <b>Pengingat</b>
 /ingatkan buat pengingat sekali

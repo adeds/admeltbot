@@ -120,6 +120,7 @@ describe("tanpa AI", () => {
     const { bot, texts } = setup();
     await bot.handleUpdate(textUpdate("/bantuan") as never);
     const help = texts()[0];
+    expect(help).toContain("Halo! Aku Admin Melt.");
     const order = ["<b>Pengingat</b>", "/ingatkan", "/ingatkan_rutin", "/daftar_pengingat", "<b>Terjemahan</b>", "/terjemahkan", "<b>Lainnya</b>"];
     const positions = order.map((s) => help.indexOf(s));
     expect(positions.every((p) => p >= 0)).toBe(true);
