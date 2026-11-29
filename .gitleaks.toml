@@ -1,4 +1,4 @@
-# Konfigurasi gitleaks (dipakai .github/workflows/security.yml).
+# Konfigurasi gitleaks (dipakai .github/workflows/checks.yml).
 # Memakai semua aturan bawaan gitleaks (token Telegram, Cloudflare, GitHub, AWS, private key, dll.).
 [extend]
 useDefault = true

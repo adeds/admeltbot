@@ -1,11 +1,13 @@
 # Auto deploy ke Cloudflare
 
-Setiap push/merge ke `main`, GitHub Actions (`.github/workflows/deploy.yml`) menjalankan:
+Ada dua alur GitHub Actions:
 
-1. `npm run typecheck` dan `npm test`
-2. kalau lulus, `wrangler deploy` ke worker `bot-keluarga`
+| Kapan | Workflow | Yang jalan |
+|---|---|---|
+| Buka/update PR | `checks.yml` (**Cek PR**) | typecheck & tes, scan secret, audit dependency. Tidak deploy. |
+| Push/merge ke `main` | `deploy.yml` (**Deploy ke Cloudflare**) | cek yang sama (memanggil `checks.yml`), lalu kalau semua lulus, `wrangler deploy` ke worker `bot-keluarga` |
 
-Kalau tes gagal, deploy tidak jalan dan versi yang live tetap yang lama.
+Kalau satu cek gagal (tes, secret bocor, atau dependency rawan), deploy tidak jalan dan versi yang live tetap yang lama.
 Bisa juga dijalankan manual: tab **Actions** → **Deploy ke Cloudflare** → **Run workflow**.
 
 ## Yang perlu diatur sekali (di GitHub)

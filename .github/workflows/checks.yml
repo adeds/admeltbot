@@ -1,21 +1,41 @@
-# Cek keamanan: cari secret yang ter-commit (API key, token bot, private key, dll.)
-# dan dependency npm yang punya celah keamanan serius.
-# Jalan di setiap PR, setiap push ke main, seminggu sekali, dan bisa manual.
-name: Security check
+# Alur PR: cek kode sebelum merge. TIDAK deploy.
+#   - Typecheck & tes
+#   - Scan secret (gitleaks): API key, token bot, private key, dll. di seluruh riwayat git
+#   - Audit dependency (npm audit): celah keamanan high/critical
+#
+# Jalan di setiap PR, seminggu sekali (menangkap celah baru di dependency walau tidak ada commit),
+# dan manual. Workflow deploy (deploy.yml) juga memanggil file ini sebelum deploy,
+# jadi cek yang sama persis berlaku di PR dan di main.
+name: Cek PR
 
 on:
   pull_request:
-  push:
-    branches: [main]
   schedule:
-    # Senin 02:00 UTC (09:00 WIB): menangkap celah baru di dependency walau tidak ada commit.
+    # Senin 02:00 UTC (09:00 WIB).
     - cron: "0 2 * * 1"
   workflow_dispatch:
+  # Dipanggil oleh deploy.yml.
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
+  test:
+    name: Typecheck & tes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Tes memakai node:sqlite, jadi butuh Node 22+.
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
   secrets:
     name: Scan secret (gitleaks)
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 # Security check
 
-Workflow `.github/workflows/security.yml` berjalan di setiap PR, setiap push ke `main`, setiap Senin 09:00 WIB, dan bisa dijalankan manual dari tab **Actions**.
+Cek keamanan ada di workflow `.github/workflows/checks.yml` (**Cek PR**), bersama typecheck & tes. Jalan di setiap PR, setiap Senin 09:00 WIB, dan bisa manual dari tab **Actions**. Saat push/merge ke `main`, `deploy.yml` memanggil cek yang sama dulu; kalau ada yang gagal, deploy dibatalkan. Lihat juga [auto-deploy.md](auto-deploy.md).
 
 | Job | Yang dicek | Gagal kalau |
 |---|---|---|
@@ -22,6 +22,6 @@ Menghapus file di commit baru **tidak cukup**: secret masih ada di riwayat git d
 
 ## Saran tambahan di GitHub
 
-- **Settings → Branches → Add rule** untuk `main`: centang *Require status checks to pass* dan pilih **Scan secret (gitleaks)** serta **Typecheck & tes**. Dengan begitu PR yang membawa secret tidak bisa di-merge, jadi tidak sampai ke deploy.
+- **Settings → Branches → Add rule** untuk `main`: centang *Require status checks to pass* dan pilih **Typecheck & tes**, **Scan secret (gitleaks)**, dan **Audit dependency (npm audit)**. Dengan begitu PR yang gagal cek tidak bisa di-merge. (Tanpa aturan ini pun, deploy di `main` tetap tertahan kalau cek gagal, tapi kodenya sudah terlanjur masuk `main`.)
 - **Settings → Code security**: nyalakan *Secret scanning* dan *Push protection* kalau tersedia untuk repo ini (gratis untuk repo publik). Push protection menolak `git push` yang membawa secret sebelum sempat masuk ke GitHub.
 - `.gitignore` mengabaikan `.dev.vars*` (kecuali contoh), `.env*`, `*.pem`, dan `*.key`.
