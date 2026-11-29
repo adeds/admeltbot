@@ -15,7 +15,8 @@ on:
 # Satu deploy dalam satu waktu. Deploy yang sedang jalan tidak dibatalkan
 # (membatalkan di tengah jalan bisa menyisakan deploy setengah jadi); yang baru antre.
 concurrency:
-  group: deploy-production
+  # Run PR punya grup sendiri, supaya tidak mengantre (atau menggeser) deploy di main.
+  group: ${{ github.event_name == 'pull_request' && format('test-{0}', github.ref) || 'deploy-production' }}
   cancel-in-progress: false
 
 permissions:
