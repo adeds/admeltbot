@@ -1,4 +1,4 @@
-// Tes alur tombol /ingatkan & /rutin, tombol hapus di /daftar, dan @username di pengingat.
+// Tes alur tombol /ingatkan & /ingatkan_rutin, tombol hapus di /daftar_pengingat, dan @username di pengingat.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { authorMention, runDueReminders } from "../src/reminders";
 import { fromLocal } from "../src/time";
@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-/** Mulai /ingatkan atau /rutin, kembalikan message_id pesan tombol. */
+/** Mulai /ingatkan atau /ingatkan_rutin, kembalikan message_id pesan tombol. */
 async function start(t: ReturnType<typeof setup>, cmd: string, userId = 1) {
   await t.bot.handleUpdate(textUpdate(cmd, { userId }));
   return t.last("sendMessage")!.result.message_id as number;
@@ -169,10 +169,10 @@ describe("/ingatkan dengan tombol", () => {
   });
 });
 
-describe("/rutin dengan tombol", () => {
+describe("/ingatkan_rutin dengan tombol", () => {
   it("tiap minggu -> Jumat -> 19.00 -> pesan", async () => {
     const t = setup();
-    const menu = await start(t, "/rutin");
+    const menu = await start(t, "/ingatkan_rutin");
     expect(t.last("sendMessage")!.payload.text).toContain("Seberapa sering?");
     await t.bot.handleUpdate(callbackUpdate("f:1:rep:weekly", menu));
     expect(t.last("editMessageText")!.payload.text).toContain("Hari apa?");
@@ -192,7 +192,7 @@ describe("/rutin dengan tombol", () => {
 
   it("tiap bulan tanggal 31 dan tiap hari", async () => {
     const t = setup();
-    let menu = await start(t, "/rutin");
+    let menu = await start(t, "/ingatkan_rutin");
     await t.bot.handleUpdate(callbackUpdate("f:1:rep:monthly", menu));
     expect(t.buttons(t.last("editMessageText")).filter((b) => /^\d+$/.test(b.text))).toHaveLength(31);
     await t.bot.handleUpdate(callbackUpdate("f:1:md:31", menu));
@@ -200,7 +200,7 @@ describe("/rutin dengan tombol", () => {
     await t.bot.handleUpdate(textUpdate("bayar listrik", { replyTo: t.last("sendMessage")!.result.message_id }));
     expect(reminders(t)[0].next_run * 1000).toBe(fromLocal(2026, 11, 30, 9, 0, 420)); // Nov cuma 30 hari
 
-    menu = await start(t, "/rutin");
+    menu = await start(t, "/ingatkan_rutin");
     await t.bot.handleUpdate(callbackUpdate("f:1:rep:daily", menu));
     await t.bot.handleUpdate(callbackUpdate("f:1:time:0700", menu));
     await t.bot.handleUpdate(textUpdate("minum obat", { replyTo: t.last("sendMessage")!.result.message_id }));
@@ -209,18 +209,18 @@ describe("/rutin dengan tombol", () => {
 
   it("tombol langkah yang salah (urutan) ditolak", async () => {
     const t = setup();
-    const menu = await start(t, "/rutin");
+    const menu = await start(t, "/ingatkan_rutin");
     await t.bot.handleUpdate(callbackUpdate("f:1:wd:5", menu)); // belum pilih "tiap minggu"
     expect(t.last("answerCallbackQuery")!.payload.text).toContain("tidak berlaku");
   });
 });
 
-describe("/daftar dengan tombol hapus", () => {
+describe("/daftar_pengingat dengan tombol hapus", () => {
   it("pembuat bisa hapus lewat tombol, daftar diperbarui", async () => {
     const t = setup();
     await t.bot.handleUpdate(textUpdate("/ingatkan besok 08:00 satu"));
     await t.bot.handleUpdate(textUpdate("/ingatkan besok 09:00 dua"));
-    await t.bot.handleUpdate(textUpdate("/daftar"));
+    await t.bot.handleUpdate(textUpdate("/daftar_pengingat"));
     const list = t.last("sendMessage")!;
     expect(t.buttons(list).map((b) => b.callback_data)).toEqual(["del:1", "del:2"]);
 
@@ -237,7 +237,7 @@ describe("/daftar dengan tombol hapus", () => {
   it("orang lain (bukan admin) tidak bisa hapus; admin bisa", async () => {
     const t = setup();
     await t.bot.handleUpdate(textUpdate("/ingatkan besok 08:00 satu", { userId: 1 }));
-    await t.bot.handleUpdate(textUpdate("/daftar"));
+    await t.bot.handleUpdate(textUpdate("/daftar_pengingat"));
     const listId = t.last("sendMessage")!.result.message_id;
 
     await t.bot.handleUpdate(callbackUpdate("del:1", listId, { userId: 2 }));

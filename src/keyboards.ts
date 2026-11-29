@@ -2,7 +2,7 @@
 //
 // Format callback_data (maks 64 byte):
 //   f:<userId>:<op>:<nilai>   langkah alur buat pengingat, hanya boleh diklik pemilik alur
-//   del:<id>                  hapus pengingat dari /daftar
+//   del:<id>                  hapus pengingat dari /daftar_pengingat
 //   noop                      tombol hiasan (judul kalender, sel kosong)
 
 import { InlineKeyboard } from "grammy";
@@ -116,7 +116,7 @@ export function timeKeyboard(uid: number, date: string | null, nowMs: number, of
   return withCancel(kb, uid);
 }
 
-// ---------- /rutin ----------
+// ---------- /ingatkan_rutin ----------
 
 export function repeatKeyboard(uid: number): InlineKeyboard {
   const kb = new InlineKeyboard()
@@ -150,7 +150,7 @@ export function monthdayKeyboard(uid: number): InlineKeyboard {
   return withCancel(kb, uid);
 }
 
-// ---------- /daftar ----------
+// ---------- /daftar_pengingat ----------
 
 export function listKeyboard(rows: ReminderRow[]): InlineKeyboard {
   const kb = new InlineKeyboard();

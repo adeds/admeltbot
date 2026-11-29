@@ -4,23 +4,36 @@ Bot Telegram untuk grup keluarga: pengingat dan terjemahan ke Bahasa Indonesia. 
 
 ## Fitur
 
-### Pakai tombol (paling mudah)
+Ringkasan semua command, per fitur:
+
+| Fitur | Command | Nama lama (masih jalan) |
+|---|---|---|
+| ⏰ Pengingat | `/ingatkan` buat pengingat sekali | |
+| | `/ingatkan_rutin` buat pengingat rutin | `/rutin` |
+| | `/daftar_pengingat` lihat & hapus pengingat | `/daftar` |
+| | `/hapus_pengingat 12` hapus pengingat #12 (tidak muncul di menu) | `/hapus` |
+| 🌐 Terjemahan | `/terjemahkan` balas pesan untuk diterjemahkan | |
+| ⚙️ Lainnya | `/bantuan` cara pakai, `/id` ID chat untuk setup | |
+
+`/bantuan` menampilkan cara pakai yang dikelompokkan dengan cara yang sama.
+
+### Pengingat: pakai tombol (paling mudah)
 
 - **`/ingatkan`** tanpa isi → pilih **Hari ini / Besok / Lusa / 📅 kalender** → pilih jam (atau ⌨️ ketik jam lain) → **balas** pertanyaan bot dengan isi pesannya.
-- **`/rutin`** tanpa isi → pilih **Tiap hari / Tiap minggu (pilih hari) / Tiap bulan (pilih tanggal)** → pilih jam → balas dengan isi pesannya.
-- **`/daftar`** → setiap pengingat punya tombol **🗑 Hapus**.
+- **`/ingatkan_rutin`** tanpa isi → pilih **Tiap hari / Tiap minggu (pilih hari) / Tiap bulan (pilih tanggal)** → pilih jam → balas dengan isi pesannya.
+- **`/daftar_pengingat`** → setiap pengingat punya tombol **🗑 Hapus**.
 
 Tombol hanya bisa diklik orang yang memulai alurnya. Alur yang ditinggal lebih dari 10 menit kedaluwarsa. Setelah pengingat tersimpan, pesan tombol dan pertanyaan bot dihapus otomatis supaya grup tetap rapi.
 
-### Ketik langsung (untuk yang sudah terbiasa)
+### Pengingat: ketik langsung (untuk yang sudah terbiasa)
 
 | Command | Fungsi |
 |---|---|
 | `/ingatkan 20-12-2026 08:00 jemput Nenek` | Pengingat sekali. Tanggal juga bisa `20/12`, `2026-12-20`, `besok`, `lusa`, `hari ini`. Tanggal tanpa tahun yang sudah lewat otomatis jadi tahun depan. |
-| `/rutin harian 07:00 minum obat` | Pengingat tiap hari |
-| `/rutin jumat 19:00 pengajian` | Pengingat tiap minggu (`senin` sampai `minggu`, atau `ahad`) |
-| `/rutin tgl25 09:00 bayar listrik` | Pengingat tiap bulan. Kalau bulan itu tidak punya tanggal tersebut (mis. tgl 31), dipakai hari terakhir bulan. |
-| `/hapus 12` | Hapus pengingat #12 tanpa membuka `/daftar` (hanya pembuatnya atau admin grup). Tidak muncul di menu. |
+| `/ingatkan_rutin harian 07:00 minum obat` | Pengingat tiap hari |
+| `/ingatkan_rutin jumat 19:00 pengajian` | Pengingat tiap minggu (`senin` sampai `minggu`, atau `ahad`) |
+| `/ingatkan_rutin tgl25 09:00 bayar listrik` | Pengingat tiap bulan. Kalau bulan itu tidak punya tanggal tersebut (mis. tgl 31), dipakai hari terakhir bulan. |
+| `/hapus_pengingat 12` | Hapus pengingat #12 tanpa membuka `/daftar_pengingat` (hanya pembuatnya atau admin grup). Tidak muncul di menu. |
 
 Jam pakai format 24 jam (`08:00` atau `08.00`). Maksimal 50 pengingat aktif per grup.
 
@@ -32,9 +45,10 @@ Saat pengingat terkirim, pembuatnya ditampilkan sebagai `dari @username`. Kalau 
 
 Memakai Cloudflare Workers AI (model `@cf/google/gemma-4-26b-a4b-it`), tanpa API key. Gratis sampai 10.000 neuron per hari (cukup untuk ratusan terjemahan pendek). Teks maksimal 3000 karakter per terjemahan.
 
-Ada juga dua command bantu yang tidak muncul di menu:
-- `/id`: menampilkan ID chat, dipakai saat setup
-- `/bantuan`: menampilkan cara pakai
+### Lainnya
+
+- `/bantuan`: menampilkan cara pakai semua fitur
+- `/id`: menampilkan ID chat, dipakai saat setup (tidak muncul di menu)
 
 Bot tidak membaca dan tidak menyimpan chat grup. Yang disimpan hanya pengingat dan alur tombol yang sedang berjalan. Teks sebuah pesan hanya dikirim ke Cloudflare Workers AI saat seseorang memakai `/terjemahkan` pada pesan itu, dan tidak disimpan oleh bot.
 
@@ -103,9 +117,13 @@ npx wrangler secret put ALLOWED_CHAT_IDS
 ```
 Secret langsung berlaku tanpa deploy ulang. ID grup sengaja tidak ditaruh di `wrangler.jsonc`, supaya tidak ikut ter-commit kalau repo-nya publik.
 
-3. Coba di grup: `/ingatkan`, lalu `/daftar`.
+3. Coba di grup: `/ingatkan`, lalu `/daftar_pengingat`.
 
 Grup yang tidak ada di `ALLOWED_CHAT_IDS` diabaikan, kecuali untuk `/id`.
+
+## Setelah nama command diganti
+
+Setelah `git pull` dan `npm run deploy`, jalankan `npm run setup` sekali lagi supaya menu `/` di Telegram memakai nama baru (`/ingatkan_rutin`, `/daftar_pengingat`) dan ada `/bantuan`. Nama lama tetap bisa diketik.
 
 ## Pasang /terjemahkan di bot yang sudah berjalan
 
@@ -148,7 +166,7 @@ Perubahan `vars` baru berlaku setelah `npm run deploy`.
 
 ```
 src/index.ts      pintu masuk Worker: webhook Telegram + cron tiap menit
-src/bot.ts        command /ingatkan, /rutin, /daftar (+ tombol hapus), /hapus, /terjemahkan
+src/bot.ts        command /ingatkan, /ingatkan_rutin, /daftar_pengingat (+ tombol hapus), /hapus_pengingat, /terjemahkan, /bantuan
 src/translate.ts  terjemahan ke Bahasa Indonesia lewat Workers AI
 src/flow.ts       alur tombol: pilih tanggal/jam, balas dengan pesan
 src/keyboards.ts  susunan tombol (tanggal, kalender, jam, hari, tanggal bulanan)

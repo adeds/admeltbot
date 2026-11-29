@@ -29,12 +29,15 @@ for (const [k, v] of Object.entries({ BOT_TOKEN, WEBHOOK_SECRET, WORKER_URL })) 
 }
 
 // Menu yang muncul saat orang mengetik "/" di grup.
-// /hapus sengaja tidak ditampilkan: hapus lewat tombol 🗑 di /daftar. "/hapus 12" tetap bisa diketik.
+// Dikelompokkan per fitur; deskripsinya diawali emoji kategori supaya mudah dibedakan.
+// /hapus_pengingat sengaja tidak ditampilkan: hapus lewat tombol 🗑 di /daftar_pengingat.
+// "/hapus_pengingat 12" tetap bisa diketik. Nama lama /rutin, /daftar, dan /hapus juga masih jalan.
 const commands = [
-  { command: "ingatkan", description: "Buat pengingat sekali (pilih lewat tombol)" },
-  { command: "rutin", description: "Buat pengingat rutin (pilih lewat tombol)" },
-  { command: "daftar", description: "Lihat & hapus pengingat" },
-  { command: "terjemahkan", description: "Balas pesan untuk terjemahkan ke Indonesia" },
+  { command: "ingatkan", description: "⏰ Buat pengingat sekali (pilih lewat tombol)" },
+  { command: "ingatkan_rutin", description: "⏰ Buat pengingat rutin (pilih lewat tombol)" },
+  { command: "daftar_pengingat", description: "⏰ Lihat & hapus pengingat" },
+  { command: "terjemahkan", description: "🌐 Balas pesan untuk terjemahkan ke Indonesia" },
+  { command: "bantuan", description: "ℹ️ Cara pakai semua fitur" },
 ];
 
 async function call(method, body) {

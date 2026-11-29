@@ -18,29 +18,32 @@ import {
 import { parseIngatkan, parseRutin } from "./time";
 import { messageText, translateToIndonesian } from "./translate";
 
-const HELP = `<b>Halo! Aku bot pengingat keluarga.</b>
+const HELP = `<b>Halo! Aku bot keluarga.</b> Ini yang bisa aku bantu:
 
-👆 <b>Cara paling mudah: pakai tombol</b>
-Ketik /ingatkan atau /rutin saja, lalu pilih tanggal dan jam lewat tombol.
+⏰ <b>Pengingat</b>
+/ingatkan buat pengingat sekali
+/ingatkan_rutin buat pengingat rutin (harian, mingguan, bulanan)
+/daftar_pengingat lihat &amp; hapus pengingat
 
-⌨️ <b>Atau ketik langsung</b>
+Ketik /ingatkan atau /ingatkan_rutin saja untuk memilih tanggal dan jam lewat tombol. Atau ketik langsung:
 /ingatkan 20-12-2026 08:00 jemput Nenek
 /ingatkan besok 07:30 bawa kue
-/rutin harian 07:00 minum obat
-/rutin jumat 19:00 pengajian
-/rutin tgl25 09:00 bayar listrik
-
-📋 /daftar lihat & hapus pengingat
+/ingatkan_rutin harian 07:00 minum obat
+/ingatkan_rutin jumat 19:00 pengajian
+/ingatkan_rutin tgl25 09:00 bayar listrik
+Jam pakai format 24 jam, zona waktu grup.
 
 🌐 <b>Terjemahan</b>
-Balas (reply) sebuah pesan dengan /terjemahkan, nanti diterjemahkan ke Bahasa Indonesia.
+/terjemahkan balas (reply) sebuah pesan dengan ini, nanti diterjemahkan ke Bahasa Indonesia. Bisa juga langsung: /terjemahkan see you tomorrow
 
-Jam pakai format 24 jam, zona waktu grup.`;
+⚙️ <b>Lainnya</b>
+/bantuan tampilkan pesan ini
+/id lihat ID chat (untuk setup)`;
 
 const TRANSLATE_HINT =
   "Balas (reply) pesan yang mau diterjemahkan dengan /terjemahkan.\nAtau ketik langsung: /terjemahkan <teks>";
 
-const LIMIT_REACHED = `Pengingat aktif sudah ${MAX_ACTIVE_PER_CHAT}. Hapus yang tidak perlu dulu (/daftar).`;
+const LIMIT_REACHED = `Pengingat aktif sudah ${MAX_ACTIVE_PER_CHAT}. Hapus yang tidak perlu dulu (/daftar_pengingat).`;
 
 async function isAdmin(ctx: Context, userId: number): Promise<boolean> {
   const member = await ctx.getChatMember(userId).catch(() => undefined);
@@ -54,10 +57,10 @@ async function canDelete(ctx: Context, row: ReminderRow): Promise<boolean> {
   return row.created_by === ctx.from.id || isAdmin(ctx, ctx.from.id);
 }
 
-/** Kirim isi /daftar dengan tombol hapus (tombol ditempel di pesan terakhir). */
+/** Kirim isi /daftar_pengingat dengan tombol hapus (tombol ditempel di pesan terakhir). */
 async function sendList(ctx: Context, env: Env, cfg: Config) {
   const rows = await listActive(env.DB, ctx.chat!.id);
-  if (rows.length === 0) return ctx.reply("Belum ada pengingat aktif.\nKetik /ingatkan atau /rutin untuk membuat.");
+  if (rows.length === 0) return ctx.reply("Belum ada pengingat aktif.\nKetik /ingatkan atau /ingatkan_rutin untuk membuat.");
   const parts = splitMessage(listText(rows, cfg));
   for (const [i, part] of parts.entries()) {
     await ctx.reply(part, { parse_mode: "HTML", reply_markup: i === parts.length - 1 ? listKeyboard(rows) : undefined });
@@ -119,12 +122,13 @@ export function createBot(env: Env): Bot {
     await ctx.reply(savedOnceText(id, at, message, cfg), { parse_mode: "HTML" });
   });
 
-  allowed.command("rutin", async (ctx) => {
+  // Nama lama /rutin tetap diterima.
+  allowed.command(["ingatkan_rutin", "rutin"], async (ctx) => {
     if (!ctx.match.trim()) return startFlow(ctx, env, cfg, "rutin"); // tanpa isi -> pakai tombol
     if ((await countActive(env.DB, ctx.chat.id)) >= MAX_ACTIVE_PER_CHAT) return ctx.reply(LIMIT_REACHED);
 
     const parsed = parseRutin(ctx.match, Date.now(), cfg.tzOffset);
-    if (!parsed.ok) return ctx.reply(`${parsed.error}\n\nAtau ketik /rutin saja untuk memilih lewat tombol.`);
+    if (!parsed.ok) return ctx.reply(`${parsed.error}\n\nAtau ketik /ingatkan_rutin saja untuk memilih lewat tombol.`);
 
     const { repeat, time, message, next } = parsed.value;
     const id = await insertReminder(env.DB, {
@@ -176,10 +180,11 @@ export function createBot(env: Env): Bot {
     for (const part of parts) await reply(part, true);
   });
 
-  allowed.command("daftar", (ctx) => sendList(ctx, env, cfg));
+  // Nama lama /daftar dan /hapus tetap diterima supaya kebiasaan lama tidak rusak, tapi tidak muncul di menu.
+  allowed.command(["daftar_pengingat", "daftar"], (ctx) => sendList(ctx, env, cfg));
 
-  // Tidak ada di menu (hapus lewat tombol 🗑 di /daftar), tapi tetap jalan kalau diketik.
-  allowed.command("hapus", async (ctx) => {
+  // Tidak ada di menu (hapus lewat tombol 🗑 di /daftar_pengingat), tapi tetap jalan kalau diketik.
+  allowed.command(["hapus_pengingat", "hapus"], async (ctx) => {
     const id = Number(ctx.match.trim().replace(/^#/, ""));
     if (!Number.isInteger(id) || id <= 0) return sendList(ctx, env, cfg); // tanpa nomor -> tampilkan daftar bertombol
 
@@ -191,7 +196,7 @@ export function createBot(env: Env): Bot {
     await ctx.reply(`🗑 Pengingat #${id} dihapus.`);
   });
 
-  // Tombol 🗑 di /daftar.
+  // Tombol 🗑 di /daftar_pengingat.
   allowed.callbackQuery(/^del:(\d+)$/, async (ctx) => {
     const id = Number(ctx.match[1]);
     const chatId = ctx.chat!.id;
@@ -207,7 +212,7 @@ export function createBot(env: Env): Bot {
     const parts = rows.length ? splitMessage(listText(rows, cfg)) : [];
     const edit =
       parts.length === 0
-        ? ctx.editMessageText("Belum ada pengingat aktif.\nKetik /ingatkan atau /rutin untuk membuat.")
+        ? ctx.editMessageText("Belum ada pengingat aktif.\nKetik /ingatkan atau /ingatkan_rutin untuk membuat.")
         : parts.length === 1
           ? ctx.editMessageText(parts[0], { parse_mode: "HTML", reply_markup: listKeyboard(rows) })
           : ctx.editMessageReplyMarkup({ reply_markup: listKeyboard(rows) });
@@ -216,7 +221,7 @@ export function createBot(env: Env): Bot {
     });
   });
 
-  // Alur tombol /ingatkan & /rutin (callback + balasan teks).
+  // Alur tombol /ingatkan & /ingatkan_rutin (callback + balasan teks).
   registerFlow(allowed, env, cfg);
 
   // Tombol dari chat yang tidak diizinkan / tombol lain: hentikan loading di HP.
