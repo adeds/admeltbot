@@ -15,10 +15,10 @@ Bisa juga dijalankan manual: tab **Actions** → **Deploy ke Cloudflare** → **
 ### 1. Buat API token Cloudflare
 
 1. Buka <https://dash.cloudflare.com/profile/api-tokens> → **Create Token**.
-2. Pilih template **Edit Cloudflare Workers** → **Use template**.
-3. Di bagian **Account Resources** pilih akun yang dipakai bot (bukan "All accounts"), supaya token tidak bisa menyentuh akun lain.
-4. Template itu sudah mencakup izin Workers Scripts. Karena worker ini memakai D1, Workers AI, dan cron, cek daftar izinnya; kalau deploy nanti menolak, tambahkan **Account → D1 → Edit** dan **Account → Workers AI → Read**.
-5. **Continue to summary** → **Create Token**, lalu salin tokennya. Token hanya ditampilkan sekali.
+2. Beri nama (misalnya `github deploy`). Di bagian **Policies**, pilih **Edit Cloudflare Workers**. (Di tampilan lama Cloudflare, ini disebut template **Edit Cloudflare Workers** → **Use template**.)
+3. Di bagian resource/akun, pilih akun yang dipakai bot (bukan "All accounts"), supaya token tidak bisa menyentuh akun lain.
+4. Policy itu cukup untuk `wrangler deploy` worker ini. Kalau deploy pertama menolak karena izin (misalnya untuk D1 atau Workers AI), tambahkan policy/izin yang disebut di pesan error-nya.
+5. Buat token, lalu salin. Token hanya ditampilkan sekali.
 
 ### 2. Cari Account ID
 
