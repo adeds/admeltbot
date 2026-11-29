@@ -71,6 +71,8 @@ npm run deploy
 ```
 Catat URL yang muncul, misalnya `https://bot-keluarga.namakamu.workers.dev`.
 
+Setelah itu, deploy berikutnya bisa otomatis setiap merge ke `main`: lihat [docs/auto-deploy.md](docs/auto-deploy.md).
+
 **4. Simpan rahasia** (setiap perintah akan meminta kamu menempelkan nilainya)
 ```bash
 npx wrangler secret put BOT_TOKEN

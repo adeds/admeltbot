@@ -1,0 +1,40 @@
+# Auto deploy ke Cloudflare
+
+Setiap push/merge ke `main`, GitHub Actions (`.github/workflows/deploy.yml`) menjalankan:
+
+1. `npm run typecheck` dan `npm test`
+2. kalau lulus, `wrangler deploy` ke worker `bot-keluarga`
+
+Kalau tes gagal, deploy tidak jalan dan versi yang live tetap yang lama.
+Bisa juga dijalankan manual: tab **Actions** → **Deploy ke Cloudflare** → **Run workflow**.
+
+## Yang perlu diatur sekali (di GitHub)
+
+### 1. Buat API token Cloudflare
+
+1. Buka <https://dash.cloudflare.com/profile/api-tokens> → **Create Token**.
+2. Pilih template **Edit Cloudflare Workers** → **Use template**.
+3. Di bagian **Account Resources** pilih akun yang dipakai bot (bukan "All accounts"), supaya token tidak bisa menyentuh akun lain.
+4. Template itu sudah mencakup izin Workers Scripts. Karena worker ini memakai D1, Workers AI, dan cron, cek daftar izinnya; kalau deploy nanti menolak, tambahkan **Account → D1 → Edit** dan **Account → Workers AI → Read**.
+5. **Continue to summary** → **Create Token**, lalu salin tokennya. Token hanya ditampilkan sekali.
+
+### 2. Cari Account ID
+
+Di dashboard Cloudflare, buka **Workers & Pages**; Account ID ada di panel kanan. Atau jalankan `npx wrangler whoami`.
+
+### 3. Simpan sebagai secret repo
+
+Repo di GitHub → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
+
+| Nama | Isi |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | token dari langkah 1 |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID dari langkah 2 |
+
+Job deploy memakai environment bernama `production`. GitHub membuatnya otomatis pada run pertama. Kalau mau, di **Settings → Environments → production** bisa ditambah aturan (misalnya wajib persetujuan sebelum deploy).
+
+## Yang sengaja tidak ikut otomatis
+
+- **Secret bot** (`BOT_TOKEN`, `WEBHOOK_SECRET`, `ALLOWED_CHAT_IDS`) tetap disimpan di Cloudflare lewat `npx wrangler secret put`. Deploy tidak menyentuhnya, jadi tidak perlu ditaruh di GitHub.
+- **`npm run setup`** (pasang webhook + menu command Telegram) tidak dijalankan tiap deploy. Skrip itu memanggil `setWebhook` dengan `drop_pending_updates`, yang membuang pesan yang belum terkirim, dan butuh `BOT_TOKEN` di GitHub. Jalankan manual dari laptop hanya saat daftar command di `scripts/setup.mjs` berubah.
+- **`schema.sql`** (struktur tabel D1) tidak dijalankan otomatis. Kalau menambah/mengubah tabel, jalankan `npm run db:init` dulu (skema memakai `IF NOT EXISTS`, aman diulang) sebelum merge kode yang membutuhkannya.

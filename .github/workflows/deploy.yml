@@ -1,0 +1,56 @@
+# Deploy otomatis ke Cloudflare Workers setiap ada push/merge ke main.
+# Urutan: typecheck + tes dulu; kalau gagal, deploy tidak jalan.
+# Butuh dua secret repo: CLOUDFLARE_API_TOKEN dan CLOUDFLARE_ACCOUNT_ID
+# (lihat docs/auto-deploy.md).
+name: Deploy ke Cloudflare
+
+on:
+  push:
+    branches: [main]
+  # Bisa juga dijalankan manual dari tab Actions (misal deploy ulang tanpa commit baru).
+  workflow_dispatch:
+
+# Satu deploy dalam satu waktu. Deploy yang sedang jalan tidak dibatalkan
+# (membatalkan di tengah jalan bisa menyisakan deploy setengah jadi); yang baru antre.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck & tes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Tes memakai node:sqlite, jadi butuh Node 22+.
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    name: Deploy
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Memakai wrangler dari package-lock.json, jadi versinya sama dengan di laptop.
+      - name: wrangler deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
