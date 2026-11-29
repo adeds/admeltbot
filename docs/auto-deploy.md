@@ -17,7 +17,7 @@ Bisa juga dijalankan manual: tab **Actions** → **Deploy ke Cloudflare** → **
 1. Buka <https://dash.cloudflare.com/profile/api-tokens> → **Create Token**.
 2. Beri nama (misalnya `github deploy`). Di bagian **Policies**, pilih **Edit Cloudflare Workers**. (Di tampilan lama Cloudflare, ini disebut template **Edit Cloudflare Workers** → **Use template**.)
 3. Muncul tiga policy. Atur lewat ikon pensil masing-masing:
-   - **Account policy**: ganti "All accounts" menjadi akun yang dipakai bot saja, supaya token tidak bisa menyentuh akun lain.
+   - **Account policy**: di kotak paling atas (**Include | Select...**) pilih akun Cloudflare yang dipakai bot. Daftar izin di bawahnya biarkan seperti bawaan.
    - **Zone policy** (Workers Routes Write): boleh dihapus. Bot ini memakai alamat `workers.dev`, bukan route di domain sendiri.
    - **User policy**: biarkan, wrangler butuh untuk cek identitas.
 4. **Token expiration**: misalnya 1 year. Catat tanggalnya; setelah kedaluwarsa, deploy otomatis gagal sampai token diganti.
