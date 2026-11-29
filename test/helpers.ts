@@ -127,7 +127,7 @@ export function setup() {
   bot.botInfo = {
     id: BOT_ID,
     is_bot: true,
-    first_name: "Bot Keluarga",
+    first_name: "Admin Melt",
     username: "keluarga_bot",
     can_join_groups: true,
     can_read_all_group_messages: false,

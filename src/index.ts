@@ -46,7 +46,7 @@ export default {
       return new Response("ok");
     }
 
-    return new Response("Bot keluarga aktif ✅", { headers: { "content-type": "text/plain; charset=utf-8" } });
+    return new Response("Admin Melt aktif ✅", { headers: { "content-type": "text/plain; charset=utf-8" } });
   },
 
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
