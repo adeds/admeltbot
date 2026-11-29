@@ -1,6 +1,6 @@
 // Alur membuat pengingat lewat tombol:
 //   /ingatkan  -> pilih tanggal -> pilih jam -> balas dengan pesan
-//   /rutin     -> pilih tiap hari/minggu/bulan -> (hari / tanggal) -> pilih jam -> balas dengan pesan
+//   /ingatkan_rutin     -> pilih tiap hari/minggu/bulan -> (hari / tanggal) -> pilih jam -> balas dengan pesan
 //
 // Status alur disimpan di tabel D1 `flows` (Worker tidak menyimpan apa pun di memori).
 // Teks bebas (pesan, jam yang diketik) dikirim user sebagai REPLY ke pesan bot, supaya
@@ -58,8 +58,8 @@ export interface Flow {
   promptMessageId: number | null;
 }
 
-const NOT_YOURS = "Tombol ini milik orang lain 🙂 Ketik /ingatkan atau /rutin untuk membuat pengingatmu sendiri.";
-const EXPIRED = "Sesi ini sudah berakhir. Mulai lagi dengan /ingatkan atau /rutin.";
+const NOT_YOURS = "Tombol ini milik orang lain 🙂 Ketik /ingatkan atau /ingatkan_rutin untuk membuat pengingatmu sendiri.";
+const EXPIRED = "Sesi ini sudah berakhir. Mulai lagi dengan /ingatkan atau /ingatkan_rutin.";
 const STALE = "Pilihan ini sudah tidak berlaku.";
 
 // ---------- penyimpanan ----------
@@ -201,7 +201,7 @@ export async function startFlow(ctx: Context, env: Env, cfg: Config, kind: FlowK
   const chat = ctx.chat!;
   const from = ctx.from!;
   if ((await countActive(env.DB, chat.id)) >= MAX_ACTIVE_PER_CHAT) {
-    return ctx.reply(`Pengingat aktif sudah ${MAX_ACTIVE_PER_CHAT}. Hapus yang tidak perlu dulu (/daftar).`);
+    return ctx.reply(`Pengingat aktif sudah ${MAX_ACTIVE_PER_CHAT}. Hapus yang tidak perlu dulu (/daftar_pengingat).`);
   }
   const nowSec = Math.floor(Date.now() / 1000);
 

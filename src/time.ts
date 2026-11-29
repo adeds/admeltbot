@@ -43,11 +43,11 @@ export const USAGE_INGATKAN =
   "/ingatkan hari ini 17:00 angkat jemuran";
 
 export const USAGE_RUTIN =
-  "Format: /rutin <kapan> <jam> <pesan>\n" +
+  "Format: /ingatkan_rutin <kapan> <jam> <pesan>\n" +
   "Contoh:\n" +
-  "/rutin harian 07:00 minum obat\n" +
-  "/rutin jumat 19:00 pengajian\n" +
-  "/rutin tgl25 09:00 bayar listrik";
+  "/ingatkan_rutin harian 07:00 minum obat\n" +
+  "/ingatkan_rutin jumat 19:00 pengajian\n" +
+  "/ingatkan_rutin tgl25 09:00 bayar listrik";
 
 // ---------- konversi lokal <-> UTC ----------
 
@@ -186,7 +186,7 @@ export function parseIngatkan(args: string, nowMs: number, offsetMin: number): P
   return { ok: true, value: { at, message: message.trim() } };
 }
 
-// ---------- /rutin ----------
+// ---------- /ingatkan_rutin ----------
 
 export interface RecurringReminder {
   repeat: Exclude<Repeat, { kind: "once" }>;

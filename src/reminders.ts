@@ -89,7 +89,7 @@ export async function deactivate(db: D1Database, id: number) {
   await db.prepare("UPDATE reminders SET active = 0 WHERE id = ?").bind(id).run();
 }
 
-/** Satu baris untuk /daftar (HTML). */
+/** Satu baris untuk /daftar_pengingat (HTML). */
 export function describeRow(row: ReminderRow, cfg: Config): string {
   const when = formatDateTime(row.next_run * 1000, cfg.tzOffset, cfg.tzLabel);
   const repeat = rowRepeat(row);
@@ -174,7 +174,7 @@ export function savedRutinText(id: number, repeat: Repeat, time: HM, nextMs: num
   );
 }
 
-/** Isi pesan /daftar (HTML). */
+/** Isi pesan /daftar_pengingat (HTML). */
 export function listText(rows: ReminderRow[], cfg: Config): string {
   const body = rows.map((r) => describeRow(r, cfg)).join("\n\n");
   return `📋 <b>Pengingat aktif (${rows.length})</b>\n\n${body}\n\nKetuk tombol 🗑 untuk menghapus.`;
