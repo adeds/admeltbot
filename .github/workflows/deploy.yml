@@ -43,3 +43,15 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Perbarui menu "/" Telegram supaya selalu sama dengan daftar di scripts/setup.mjs.
+      # Hanya setMyCommands (aman diulang); webhook tidak disentuh.
+      # Kalau secret BOT_TOKEN belum dipasang, langkah ini dilewati dengan peringatan, deploy tetap sukses.
+      - name: Perbarui menu Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          if [ -z "$BOT_TOKEN" ]; then
+            echo "::warning::Secret BOT_TOKEN belum ada di environment production, menu Telegram tidak diperbarui."
+            exit 0
+          fi
+          npm run setup:menu

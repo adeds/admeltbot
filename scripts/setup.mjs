@@ -1,16 +1,20 @@
-// Pasang webhook Telegram + menu command. Jalankan sekali setelah deploy:
-//   npm run setup
-// Membaca BOT_TOKEN, WEBHOOK_SECRET, WORKER_URL dari file .dev.vars.
+// Pasang webhook Telegram + menu command.
+//   npm run setup        webhook + menu. Jalankan dari laptop saat pertama pasang
+//                        atau saat BOT_TOKEN / WEBHOOK_SECRET / WORKER_URL berubah.
+//   npm run setup:menu   menu command saja. Dijalankan otomatis oleh GitHub Actions
+//                        setiap deploy (deploy.yml), jadi menu selalu ikut kode terbaru.
+// Nilai dibaca dari environment variable dulu, lalu dari file .dev.vars kalau ada.
 
 import { readFileSync } from "node:fs";
+
+const MENU_ONLY = process.argv.includes("--menu");
 
 function readDevVars() {
   let text;
   try {
     text = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8");
   } catch {
-    console.error("File .dev.vars tidak ditemukan. Salin .dev.vars.example jadi .dev.vars lalu isi.");
-    process.exit(1);
+    return {};
   }
   const vars = {};
   for (const line of text.split("\n")) {
@@ -20,10 +24,16 @@ function readDevVars() {
   return vars;
 }
 
-const { BOT_TOKEN, WEBHOOK_SECRET, WORKER_URL } = readDevVars();
-for (const [k, v] of Object.entries({ BOT_TOKEN, WEBHOOK_SECRET, WORKER_URL })) {
+const devVars = readDevVars();
+const env = (k) => process.env[k] || devVars[k];
+const BOT_TOKEN = env("BOT_TOKEN");
+const WEBHOOK_SECRET = env("WEBHOOK_SECRET");
+const WORKER_URL = env("WORKER_URL");
+
+const required = MENU_ONLY ? { BOT_TOKEN } : { BOT_TOKEN, WEBHOOK_SECRET, WORKER_URL };
+for (const [k, v] of Object.entries(required)) {
   if (!v) {
-    console.error(`${k} kosong di .dev.vars`);
+    console.error(`${k} kosong. Isi di .dev.vars (salin dari .dev.vars.example) atau sebagai environment variable.`);
     process.exit(1);
   }
 }
@@ -51,14 +61,18 @@ async function call(method, body) {
   return data.result;
 }
 
-const webhookUrl = `${WORKER_URL.replace(/\/+$/, "")}/webhook`;
-await call("setWebhook", {
-  url: webhookUrl,
-  secret_token: WEBHOOK_SECRET,
-  allowed_updates: ["message", "callback_query", "my_chat_member"],
-  drop_pending_updates: true,
-});
-console.log(`✅ Webhook terpasang: ${webhookUrl}`);
+// Webhook tidak dipasang di mode --menu: drop_pending_updates akan membuang pesan
+// yang belum sempat diproses, dan alamat webhook memang tidak berubah tiap deploy.
+if (!MENU_ONLY) {
+  const webhookUrl = `${WORKER_URL.replace(/\/+$/, "")}/webhook`;
+  await call("setWebhook", {
+    url: webhookUrl,
+    secret_token: WEBHOOK_SECRET,
+    allowed_updates: ["message", "callback_query", "my_chat_member"],
+    drop_pending_updates: true,
+  });
+  console.log(`✅ Webhook terpasang: ${webhookUrl}`);
+}
 
 await call("setMyCommands", { commands });
 console.log("✅ Menu command terpasang");
