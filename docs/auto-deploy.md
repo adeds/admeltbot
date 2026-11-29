@@ -29,16 +29,20 @@ Kalau deploy pertama menolak karena izin (misalnya untuk D1 atau Workers AI), ta
 
 Di dashboard Cloudflare, buka **Workers & Pages**; Account ID ada di panel kanan. Atau jalankan `npx wrangler whoami`.
 
-### 3. Simpan sebagai secret repo
+### 3. Simpan sebagai environment secret
 
-Repo di GitHub → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
+Job deploy memakai environment `production`. Simpan secret di sana (bukan repository secret), supaya hanya job deploy dari `main` yang bisa membacanya:
+
+1. Repo di GitHub → **Settings** → **Environments** → **New environment**, nama persis `production`.
+2. **Deployment branches and tags** → **Selected branches and tags** → tambahkan `main`.
+3. **Environment secrets** → **Add environment secret**:
 
 | Nama | Isi |
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | token dari langkah 1 |
 | `CLOUDFLARE_ACCOUNT_ID` | Account ID dari langkah 2 |
 
-Job deploy memakai environment bernama `production`. GitHub membuatnya otomatis pada run pertama. Kalau mau, di **Settings → Environments → production** bisa ditambah aturan (misalnya wajib persetujuan sebelum deploy).
+Repository secrets (Settings → Secrets and variables → Actions) juga bisa dipakai, tapi bisa dibaca semua workflow. Kalau mau, di environment `production` bisa ditambah aturan lain, misalnya wajib persetujuan sebelum deploy.
 
 ## Yang sengaja tidak ikut otomatis
 
