@@ -7,6 +7,8 @@ name: Deploy ke Cloudflare
 on:
   push:
     branches: [main]
+  # Di PR hanya job tes yang jalan (deploy dilewati), supaya kode dicek sebelum merge.
+  pull_request:
   # Bisa juga dijalankan manual dari tab Actions (misal deploy ulang tanpa commit baru).
   workflow_dispatch:
 
@@ -38,6 +40,7 @@ jobs:
   deploy:
     name: Deploy
     needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: production
